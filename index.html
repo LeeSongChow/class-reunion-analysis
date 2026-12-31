@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class Reunion 2027: attendance</title>
+<meta name="description" content="Attendance totals for the Class Reunion 2027.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1b22);--ink:light-dark(#10242d,#eaf4f7);--mute:light-dark(#4a616b,#a5bac2);--line:light-dark(#b9cbd2,#35535f);--band:light-dark(#0a6c8f,#084e68);--blue:light-dark(#0a6c8f,#7fd3ea);--pick:light-dark(#dff3fa,#123f50);--sun:#ffc629}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif}
+h1,h2,button{font-family:Lexend,Verdana,sans-serif;font-weight:600}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0}
+h2{font-size:22px;line-height:1.25;margin:0;color:var(--blue)}
+p{margin:0}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--band);color:#fff;padding-block:28px}
+header p{margin-top:8px}
+#crowd{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+#crowd svg{width:30px;height:38px}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px}
+main{padding-block:24px 44px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--mute);font-size:16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px 56px;margin-top:24px}
+section{border-top:1px solid var(--line);padding-top:20px}
+.note{color:var(--mute);font-size:16px;margin:4px 0 12px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:10px;align-items:center;padding-block:4px}
+.bar i{height:18px;border-radius:3px;background:var(--pick)}
+.bar b{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.bar.best b{background:var(--sun)}
+.bar strong{text-align:right}
+button{font-size:16px;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+button:disabled{opacity:.6}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px;padding-block:18px}
+@media(max-width:420px){.bar{grid-template-columns:128px minmax(0,1fr) 28px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1 id="head">Class Reunion 2027 attendance</h1>
+  <p id="sub">Loading the latest replies…</p>
+  <div id="crowd" role="img" aria-label=""></div>
+  <div class="key" id="key" hidden><span>Yellow: coming</span><span>Outline: maybe</span></div>
+</div></header>
+<main class="in">
+  <div class="top"><span id="when" role="status"></span><button type="button" id="again">Refresh</button></div>
+  <div id="grid"></div>
+</main>
+<footer><div class="in">Totals only. No names or messages are shown here. Sample form made for training. It is not a real event.</div></footer>
+<script>
+/* The same Google web app link as the form. It ends with /exec */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyMIQhRoa9x_5sjR-fjf0iLlzeV41QXgZmZJpYIYr73g1oPz1lkh2sU-mPmcjFd5-jk/exec';
+
+{
+const $=i=>document.getElementById(i);
+const O={
+  month:['March','June','September','December'],
+  meal:['Halal','Vegetarian','No beef','No restriction'],
+  budget:['Below RM50','RM50 to RM100','RM101 to RM150','Above RM150'],
+  acts:['Dinner','Campus tour','Karaoke','Family games','Golf','Group photo'],
+  come:['Yes','Maybe','No'],
+  field:['Engineering','Education','Business or finance','Healthcare','Public service','IT','Retired','Other'],
+  ai:['1','2','3','4','5']};
+const AI={1:'1 Never tried',2:'2',3:'3 Sometimes',4:'4',5:'5 Every day'};
+const n=v=>Math.max(0,Math.trunc(+v)||0);
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const many=(k,one,more)=>k===1?`1 ${one}`:`${k} ${more}`;
+const draw=t=>{
+  const c={};for(const k in O)c[k]=O[k].map(v=>n(t[k]?.[v]));
+  const sum=a=>a.reduce((x,y)=>x+y,0),best=k=>{const m=Math.max(...c[k]);return m?O[k].filter((_,i)=>c[k][i]===m):[]};
+  const lead=(k,one)=>{const b=best(k),m=Math.max(...c[k]);return!b.length?'No answers yet.':b.length===1?`${b[0]} leads with ${many(m,one,one+'s')}.`:`${list(b)} are tied with ${many(m,one,one+'s')} each.`};
+  const yes=n(t.yes),maybe=n(t.maybe),B=sum(c.budget);
+  $('head').textContent=`${yes} coming, ${maybe} maybe`;
+  $('sub').textContent=`Class Reunion 2027. Guests are counted. ${many(n(t.replies),'classmate has','classmates have')} replied. Plan for ${yes} to ${yes+maybe} people.`;
+  const man=f=>`<svg viewBox="0 0 30 38" aria-hidden="true"><g ${f?'fill="#ffc629"':'fill="none" stroke="#fff" stroke-width="2"'}><circle cx="15" cy="10" r="7"/><path d="M3 36v-5q0-10 12-10t12 10v5z"/></g></svg>`;
+  $('crowd').innerHTML=yes+maybe<=200?man(1).repeat(yes)+man(0).repeat(maybe):'';
+  $('crowd').setAttribute('aria-label',`${yes} people coming and ${maybe} people who may come`);$('key').hidden=!(yes+maybe)||yes+maybe>200;
+  const over=c.budget.map((_,i)=>sum(c.budget.slice(i)));
+  const S=[['month','Best month',lead('month','vote')],
+    ['meal','Meals to order',`${many(sum(c.meal),'meal','meals')} if everyone who said Yes or Maybe comes, guests included.`],
+    ['budget','Budget per person',B?`${over[1]} of ${B} would pay RM50 or more. ${over[2]} of ${B} would pay more than RM100.`:'No answers yet.'],
+    ['acts','Activities',lead('acts','classmate')],
+    ['come','Replies from classmates','Guests are not counted here.'],
+    ['field','Field of work',lead('field','classmate')],
+    ['ai','Comfort with AI',sum(c.ai)?`Average ${(sum(c.ai.map((x,i)=>x*(i+1)))/sum(c.ai)).toFixed(1)} out of 5.`:'No answers yet.']];
+  $('grid').innerHTML=S.map(([k,h,note])=>{const m=Math.max(1,...c[k]),top=['month','acts'].includes(k)?best(k):[];
+    return`<section><h2>${h}</h2><p class="note">${note}</p>${O[k].map((v,i)=>`<div class="bar${top.includes(v)?' best':''}"><span>${k==='ai'?AI[v]:v}</span><i><b style="width:${c[k][i]/m*100}%"></b></i><strong>${c[k][i]}</strong></div>`).join('')}</section>`}).join('');
+};
+const load=async()=>{
+  $('again').disabled=true;$('when').textContent='Loading…';
+  const a=new AbortController(),w=setTimeout(()=>a.abort(),30000);
+  try{
+    const r=await(await fetch(SCRIPT_URL+'?view=totals',{signal:a.signal})).json();
+    if(!r.ok)throw r;
+    if(r.few){$('sub').textContent=`${many(n(r.replies),'reply','replies')} so far. Totals appear after ${n(r.few)} replies, so that no one's answers can be guessed.`;$('grid').innerHTML='';$('crowd').innerHTML='';$('key').hidden=true;$('head').textContent='Class Reunion 2027 attendance'}
+    else draw(r);
+    $('when').textContent='Updated '+new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
+  }catch{$('when').textContent='The latest totals could not be loaded. Please try Refresh.';if(!$('grid').innerHTML)$('sub').textContent='The totals are not available right now.'}
+  finally{clearTimeout(w);$('again').disabled=false}
+};
+$('again').onclick=load;load();
+}
+</script>
+</body>
+</html>
